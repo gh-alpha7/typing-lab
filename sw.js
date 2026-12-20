@@ -1,5 +1,5 @@
 /* Offline support: pages are network-first (so updates arrive), other files cache-first. */
-const CACHE = 'flow-v2';
+const CACHE = 'flow-v3';
 const CORE = ['./', 'index.html', 'js/bank.js?v=2', 'js/extras.js?v=1', 'js/likes.js?v=1', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
