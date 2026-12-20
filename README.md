@@ -1,0 +1,32 @@
+# Flow typing
+
+Typing practice that adapts to you: https://gh-alpha7.github.io/typing-lab/
+
+Every round is a fresh paragraph of tricky word combinations. The site tracks which
+characters, letter pairs and words you mistype or type slowly, then leans the next
+paragraph toward those weak spots.
+
+- **Flow** (`index.html`): text runs on one line past a fixed caret. The caret's colour
+  shows which finger should press the next key.
+- **Classic** (`classic/`): the first version, with everything on one page.
+
+## Features
+
+- Modes: adaptive, tough words, weak-key drill, numbers & symbols
+- Key sets: a–z only, letters + capitals, letters + numbers, every key. Every paragraph
+  uses every character of the chosen set, so rare keys like q, x, z get practice.
+- Insights: keyboard error heatmap, weakest characters and pairs, what you press instead,
+  slowest keys, missed words, progress chart, coaching tips
+- Finger guide: your slowest words drawn on a keyboard coloured by finger, with the
+  typing order and why the word is slow (same-finger jumps, one-hand words, Shift use)
+
+No LLM calls: error detection and paragraph weighting are plain JavaScript in the browser.
+Stats stay in the browser's localStorage.
+
+## Local preview
+
+A static site with no build step. Serve the folder, e.g. `npx serve .`.
+
+## Deploy
+
+GitHub Pages serves the `main` branch from the root.
