@@ -22,6 +22,18 @@ paragraph toward those weak spots.
 - Lesson path: 10 lessons from the home row to symbols; pass with 95% accuracy and the
   lesson's speed target to unlock the next
 - Finger report: error rate, speed and share of keystrokes for each finger, with advice
+- Timed tests (15 s, 30 s, 60 s, 2 min) with a best score for each length
+- Code mode: JavaScript, Python, Go, SQL and HTML/CSS snippets; Enter at line ends,
+  indentation filled in automatically
+- Your own text: paste anything and practise it
+- Mistake replay: retype the words and pairs you missed in the last round
+- Daily 30-second warm-up before the first round of the day
+- Ghost race against your best recent pace, and optional key sounds
+- Share card: a PNG of your result with a slip heatmap
+- Keyboard layouts (QWERTY, Dvorak, Colemak) and your own finger map
+- Hindi on the Inscript layout: type on an English keyboard, each key becomes its Hindi letter
+- Backup file and copy-paste sync code to move stats between devices
+- Installable as an app (PWA) that also works offline
 
 - Modes: adaptive, tough words, weak-key drill, numbers & symbols
 - Key sets: a–z only, letters + capitals, letters + numbers, every key. Every paragraph

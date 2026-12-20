@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flow typing</title>
 <meta name="claude:search" content="A calm, minimal typing practice tool. Text runs on one line like a typewriter tape past a fixed caret, and the caret's colour shows which finger should press the next key. Each round is a fresh paragraph tuned to your weak keys; a side drawer shows a keyboard error heatmap, slow words with a finger-placement drawing, and progress. Similar to Monkeytype or Keybr, but focused on finger technique.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ece6ff">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ece6ff,#15102a);--ink:light-dark(#1b1530,#efeaff);--mute:light-dark(#6d6488,#9a91b8);--line:light-dark(#d4c9f6,#2d2549);--card:light-dark(#f8f6ff,#1f1838);--key:light-dark(#ffffff,#261e44);--hot:#ff5c39;--vio:light-dark(#5b3df5,#a593ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -71,7 +75,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 
 .menu button[aria-current=true]{color:var(--vio);font-weight:600}
 </style>
 <main id="main">
-  <p class="sentence">Type <button class="pill" data-o="mode"></button><span id="keysPart"> text using <button class="pill" data-o="keys"></button></span>, <button class="pill" data-o="len"></button>, and <button class="pill" data-o="strict"></button> on mistakes.</p>
+  <p class="sentence">Type <button class="pill" data-o="mode"></button><span id="keysPart"> text using <button class="pill" data-o="keys"></button></span><span id="langPart" hidden> in <button class="pill" data-o="lang"></button></span><span id="lenPart">, <button class="pill" data-o="len"></button></span><span id="tsecPart" hidden>, for <button class="pill" data-o="tsec"></button></span>, and <button class="pill" data-o="strict"></button> on mistakes.</p>
   <p class="note" id="note"></p>
   <div class="menu" id="menu" hidden></div>
 
@@ -80,6 +84,32 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 
 .tape{position:relative;height:clamp(84px,13vw,120px);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 80%,transparent)}
 #track{position:absolute;left:36%;top:50%;white-space:pre;font:400 clamp(28px,4.6vw,48px)/1 "DM Mono",monospace;transform:translate(0,-50%);transition:transform .14s ease-out;will-change:transform}
 #track span{display:inline-block;padding:.12em 0;transition:color .1s}
+#track .nl{color:color-mix(in srgb,var(--vio) 70%,transparent);padding-right:.5em}
+#track .p{border-bottom:2px solid color-mix(in srgb,var(--vio) 60%,transparent)}
+#track.hi{font-family:"Noto Sans Devanagari","Mukta",system-ui,sans-serif;font-size:clamp(30px,4.6vw,48px)}
+#ghost{position:absolute;top:8%;height:84%;width:3px;border-radius:2px;background:var(--mute);opacity:.45;transition:left .25s linear;pointer-events:none}
+#ghost::after{content:"ghost";position:absolute;top:-1.4em;left:50%;transform:translateX(-50%);font:500 11px "Inter Tight",sans-serif;color:var(--mute)}
+.note button{font:inherit;color:var(--vio);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.dlg{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(20,10,50,.3);padding:16px}
+.dlg[hidden]{display:none}
+.dlg>div{background:var(--card);border-radius:20px;padding:22px;width:min(640px,100%);box-shadow:0 30px 80px -20px rgba(30,10,80,.4)}
+.dlg h3{font:28px/1.1 "Instrument Serif",serif;margin:0 0 6px}
+.dlg textarea{width:100%;min-height:200px;font:15px/1.5 "DM Mono",monospace;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--key);color:var(--ink);resize:vertical}
+.dlg .row2{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.set{display:grid;gap:4px}
+.set .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px}
+.chipb{border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;background:var(--key)}
+.chipb[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.fpal{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.fpal button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:38px;font-size:13px;background:var(--key)}
+.fpal button::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--f)}
+.fpal button[aria-pressed=true]{border-color:var(--f);box-shadow:0 0 0 2px var(--f)}
+.fedit .k{cursor:pointer}
+.bk textarea{width:100%;min-height:70px;font:12px/1.4 "DM Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--key);color:var(--ink)}
+.msg{font-size:13.5px;color:var(--vio);min-height:1.4em;margin:6px 0 0}
+.tests{display:flex;flex-wrap:wrap;gap:8px}
+.tests div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+.tests b{display:block;font:30px/1 "Instrument Serif",serif}.tests small{color:var(--mute);font-size:12.5px}
 #track .d{color:color-mix(in srgb,var(--ink) 32%,transparent)}
 #track .x{color:var(--hot);border-bottom:3px solid var(--hot)}
 #track .s.x{background:color-mix(in srgb,var(--hot) 30%,transparent)}
@@ -138,7 +168,7 @@ kbd{font:inherit;color:var(--ink)}
     <div class="rmeta" id="rMeta"></div>
     <div class="rstrip" id="rStrip"></div>
     <p class="rtip" id="rTip"></p>
-    <div class="racts"><button class="solid" id="nextBtn">Next paragraph ↵</button><button class="line" id="whyBtn">See what to fix</button></div>
+    <div class="racts"><button class="solid" id="nextBtn">Next paragraph ↵</button><button class="line" id="replayBtn" hidden>Practise my mistakes</button><button class="line" id="whyBtn">See what to fix</button><button class="line" id="shareBtn">Share result</button></div>
   </div>
 </main>
 <div class="foot"><kbd>esc</kbd> new paragraph &nbsp;·&nbsp; <kbd>tab</kbd> restart &nbsp;·&nbsp; <kbd>↵</kbd> next &nbsp;·&nbsp; <a href="classic/" style="color:inherit">classic version</a></div>
@@ -240,6 +270,11 @@ kbd{font:inherit;color:var(--ink)}
 .srq .items{flex-basis:100%;border:0;padding:0;font-size:13.5px;color:var(--mute)}
 .srq .items code{margin:0 3px 3px 0;display:inline-block}
 </style>
+<div class="dlg" id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <h3 id="dlgT">Practise your own text</h3><p class="sub">Paste anything: notes, an article, a chapter. Line breaks become spaces.</p>
+  <textarea id="customTa" aria-label="Your text"></textarea>
+  <div class="row2"><button class="line" id="dlgCancel">Cancel</button><button class="solid" id="dlgGo">Start typing</button></div>
+</div></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Insights" aria-hidden="true">
   <div class="dhead"><h2>Insights</h2><button class="xb" id="closeBtn" aria-label="Close insights">×</button></div>
@@ -249,6 +284,7 @@ kbd{font:inherit;color:var(--ink)}
     <button role="tab" data-tab="words" aria-selected="false">Words &amp; fingers</button>
     <button role="tab" data-tab="rhythm" aria-selected="false">Rhythm</button>
     <button role="tab" data-tab="prog" aria-selected="false">Progress</button>
+    <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
     <span class="sp"></span>
     <div class="seg" id="scope"><button data-s="run">Last run</button><button data-s="all">All time</button></div>
   </div>
@@ -288,11 +324,33 @@ kbd{font:inherit;color:var(--ink)}
       </div>
       <ul class="tips" id="rTips"></ul>
     </section>
+    <section class="tab" id="t-settings" hidden>
+      <div class="set">
+        <h3>Keyboard layout</h3><p class="sub">Finger hints, the heatmap, the finger guide and the lessons follow this layout.</p>
+        <div class="sw" id="laySw"></div>
+        <h3>Sound and ghost</h3>
+        <div class="sw"><button class="chipb" id="sndBtn">Key sounds</button><button class="chipb" id="ghostBtn">Ghost race</button></div>
+        <p class="sub">The ghost is a faint caret moving at your best speed from your last 10 rounds in the same mode. Try to stay ahead of it.</p>
+        <h3>Your finger map</h3><p class="sub">Type with different fingers than the standard? Pick a finger, then click the keys it presses. Hints, reports and the finger guide follow your map.</p>
+        <div class="fpal" id="fpal"></div>
+        <div class="kb gk fedit" id="fKb"></div>
+        <div class="sw"><button class="chipb" id="fReset">Reset to standard</button></div>
+        <h3>Backup and sync</h3><p class="sub">Your stats live in this browser only. Save a backup file, or copy a sync code here and paste it on another device or browser.</p>
+        <div class="sw"><button class="chipb" id="expBtn">Download backup</button><button class="chipb" id="copyBtn">Copy sync code</button><label class="chipb" style="cursor:pointer">Load backup file<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
+        <div class="bk"><textarea id="impCode" placeholder="Paste a sync code here" aria-label="Sync code"></textarea></div>
+        <div class="sw"><button class="chipb" id="impBtn">Load sync code</button></div>
+        <p class="msg" id="bkMsg"></p>
+        <h3>Install as an app</h3><p class="sub" id="instTxt">Install flow on your phone or computer to open it like an app, even offline.</p>
+        <div class="sw"><button class="chipb" id="instBtn" hidden>Install app</button></div>
+      </div>
+    </section>
     <section class="tab" id="t-prog" hidden>
       <h3>Daily practice</h3><p class="sub" id="dSub"></p>
       <div class="hist days" id="dHist"></div>
       <h3>Review queue</h3><p class="sub">Spaced repetition: weak keys, pairs and words come back when they are due, and rest once you have them.</p>
       <div class="srq" id="srq"></div>
+      <h3>Best timed tests</h3><p class="sub">Your best speed for each test length (choose "a timed test" as the mode).</p>
+      <div class="tests" id="tests"></div>
       <h3>Last 20 rounds</h3><p class="sub">Words per minute; the label under each bar is accuracy.</p>
       <div class="hist" id="hist"></div>
       <div class="legend2"><span style="--c:var(--vio)">95%+ accuracy</span><span style="--c:var(--hot)">below 95%</span></div>
@@ -302,7 +360,8 @@ kbd{font:inherit;color:var(--ink)}
   </div>
 </aside>
 
-<script src="js/bank.js?v=1"></script>
+<script src="js/bank.js?v=2"></script>
+<script src="js/extras.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -463,18 +522,12 @@ function natural(){
   S.recent=[...S.recent,...used].slice(-90);
   return out.join(' ');
 }
-const LESSONS=[
-  {n:'Home row',k:'asdfjkl;',nw:'asdfjkl;',wpm:12},
-  {n:'Home row + g h',k:'asdfghjkl;',nw:'gh',wpm:14},
-  {n:'Top row: e i r u',k:'asdfghjkl;eiru',nw:'eiru',wpm:16},
-  {n:'Top row: t y o w',k:'asdfghjkl;eirutyow',nw:'tyow',wpm:18},
-  {n:'Top row: q p',k:'asdfghjkl;eirutyowqp',nw:'qp',wpm:18},
-  {n:'Bottom row: c v n m',k:'asdfghjkl;eirutyowqpcvnm',nw:'cvnm',wpm:20},
-  {n:'Bottom row: x z b , .',k:'asdfghjkl;eirutyowqpcvnmxzb,.',nw:'xzb,.',wpm:20},
-  {n:'Capitals with Shift',k:'',nw:'Shift',wpm:22,caps:1},
-  {n:'Number row',k:'',nw:'1234567890',wpm:20,nums:1},
-  {n:'Symbols',k:'',nw:'!@#$%^&*()',wpm:18,sym:1},
-];
+const LPOS=[{n:'Home row',r:2,c:[0,1,2,3,6,7,8,9],wpm:12},{n:'Home row + ',r:2,c:[4,5],wpm:14},{n:'Top row: ',r:1,c:[2,7,3,6],wpm:16},{n:'Top row: ',r:1,c:[4,5,8,1],wpm:18},{n:'Top row: ',r:1,c:[0,9],wpm:18},{n:'Bottom row: ',r:3,c:[2,3,5,6],wpm:20},{n:'Bottom row: ',r:3,c:[1,0,4,7,8],wpm:20}];
+let LESSONS=[];
+function buildLessons(rows){
+  let acc='';LESSONS=LPOS.map((L,i)=>{const nw=L.c.map(c=>rows[L.r][c][0]).join('');acc+=nw;return {n:i?L.n+[...nw].join(' '):L.n,k:acc,nw,wpm:L.wpm}});
+  LESSONS.push({n:'Capitals with Shift',k:'',nw:'Shift',wpm:22,caps:1},{n:'Number row',k:'',nw:'1234567890',wpm:20,nums:1},{n:'Symbols',k:'',nw:'!@#$%^&*()',wpm:18,sym:1});
+}
 function lessonText(i){
   const L=LESSONS[i];
   if(L.sym){const r=numsym();return r.text}
@@ -494,8 +547,19 @@ function lessonText(i){
     if(np.length&&Math.random()<.3)w+=rnd(np);out.push(w)}
   return out.join(' ');
 }
+function codeText(){
+  const C=(window.CODE||{})[cfg.lang]||window.CODE.javascript,out=[];let n=0,guard=0;const used=new Set();
+  while(n<cfg.len*60&&guard++<40){const k=Math.floor(Math.random()*C.length);if(used.has(k)&&used.size<C.length)continue;used.add(k);out.push(C[k]);n+=C[k].length}
+  return out.join('\n').replace(/[ \t]+$/gm,'');
+}
+function hindiText(){const H=window.HI||[],out=[],used=new Set();for(let n=0;n<Math.max(2,cfg.len-1);n++){let k;for(let t=0;t<20;t++){k=Math.floor(Math.random()*H.length);if(!used.has(k))break}used.add(k);out.push(H[k])}return out.join(' ').normalize('NFD')}
+function testText(){const sv=cfg.len;cfg.len=Math.ceil(cfg.tsec*16/70)+2;const t=natural();cfg.len=sv;return polish(t)}
 function generate(){
   BASE=baseRate();EXPO=expoAvg();
+  if(cfg.mode==='test')return {text:testText(),note:`A ${cfg.tsec}-second test of natural sentences. The clock starts with your first key.`,tl:cfg.tsec};
+  if(cfg.mode==='code')return {text:codeText(),note:'Press Enter at the ↵ marks; indentation after a new line is filled in for you.'};
+  if(cfg.mode==='custom'){const t=(S.custom||'').replace(/\s+/g,' ').trim();return {text:t||'Paste your own text first: choose "my own text" again.',note:'Your own text.'}}
+  if(cfg.mode==='hindi')return {text:hindiText(),note:'Hindi with the Inscript layout. Type on an English keyboard and each key becomes its Hindi letter; the hint under the caret shows which key to press. A Hindi keyboard set in your system also works.'};
   if(cfg.mode==='lesson'){const i=Math.min(cfg.lesson||0,LESSONS.length-1),L=LESSONS[i];
     return {text:lessonText(i),note:`Lesson ${i+1} of ${LESSONS.length}: ${L.n}. Pass with 95% accuracy and ${L.wpm} wpm.`}}
   if(cfg.mode==='drill')return drill();
@@ -512,8 +576,8 @@ const esc=c=>c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c==='"'?'&quot;':c;
 
 /* ---------- insights ---------- */
 let scope='all';
-const ROWS=['qwertyuiop','asdfghjkl;','zxcvbnm,./'];
-const POS={};ROWS.forEach((r,y)=>[...r].forEach((c,x)=>POS[c]=[x+y*.5,y]));
+let ROWS=['qwertyuiop','asdfghjkl;','zxcvbnm,./'];
+let POS={};ROWS.forEach((r,y)=>[...r].forEach((c,x)=>POS[c]=[x+y*.5,y]));
 const adj=(a,b)=>POS[a]&&POS[b]&&Math.abs(POS[a][0]-POS[b][0])<=1.5&&Math.abs(POS[a][1]-POS[b][1])<=1&&a!==b;
 const show=c=>c===' '?'␣':c;
 function bars(el,list,fmt,max){
@@ -545,10 +609,21 @@ function tips(D,s){
 /* ---------- finger guide ---------- */
 const FN=['Left pinky','Left ring','Left middle','Left index','Right index','Right middle','Right ring','Right pinky','Thumb'];
 const FC=['#e2553b','#ef8f2f','#c9a100','#22998a','#3a7bf0','#8a55d6','#d94c93','#b8322a','#8d93a5'];
-const FK=['`1qaz','2wsx','3edc','45rtfgvb','67yuhjnm','8ik,','9ol.',"0-=p[]\\;'/"];
+const COLF=[[0,0,1,2,3,3,4,4,5,6,7,7,7],[0,1,2,3,3,4,4,5,6,7,7,7,7],[0,1,2,3,3,4,4,5,6,7,7],[0,1,2,3,3,4,4,5,6,7]];
+let FMAP={},QF={},GROWS=[];
 const SH={'~':'`','!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=','{':'[','}':']','|':'\\',':':';','"':"'",'<':',','>':'.','?':'/'};
-const fingerOf=k=>k===' '?8:FK.findIndex(s=>s.includes(k));
-const GROWS=[['`~','1!','2@','3#','4$','5%','6^','7&','8*','9(','0)','-_','=+',['Bksp',7]],[['Tab',0],'q','w','e','r','t','y','u','i','o','p','[{',']}','\\|'],[['Caps',0],'a','s','d','f','g','h','j','k','l',';:',"'\"",['Enter',7]],[['Shift',0,'LS'],'z','x','c','v','b','n','m',',<','.>','/?',['Shift',7,'RS']],[['Space',8,' ']]];
+const fingerOf=k=>k===' '?8:(FMAP[k]??-1);
+function buildLayout(){
+  const LS=window.LAYOUTS,L=LS[cfg.layout]||LS.qwerty,fm=S.fmap||{};
+  FMAP={};QF={};
+  L.rows.forEach((r,y)=>r.forEach((k,x)=>{const f=fm[k[0]]??COLF[y][x];for(const c of k)FMAP[c]=f}));
+  LS.qwerty.rows.forEach((r,y)=>r.forEach((k,x)=>{QF[k[0]]=fm[k[0]]??COLF[y][x]}));
+  GROWS=[[...L.rows[0],['Bksp',7]],[['Tab',0],...L.rows[1]],[['Caps',0],...L.rows[2],['Enter',7]],[['Shift',0,'LS'],...L.rows[3],['Shift',7,'RS']],[['Space',8,' ']]];
+  ROWS=L.rows.slice(1).map(r=>r.slice(0,10).map(k=>k[0]).join(''));
+  POS={};ROWS.forEach((r,y)=>[...r].forEach((c,x)=>POS[c]=[x+y*.5,y]));
+  buildLessons(L.rows);
+}
+cfg.layout=cfg.layout||'qwerty';cfg.lang=cfg.lang||'javascript';cfg.tsec=cfg.tsec||30;buildLayout();
 function steps(word){
   return [...word].map(ch=>{
     let base=ch,shift=false;
@@ -593,33 +668,52 @@ function guideWord(w){
 }
 
 /* ---------- engine ---------- */
-let lastRh=null,wT=0,gSel='',text='',typed=[],first=[],pos=0,t0=0,last=0,done=false,keys=0,good=0,timer=null,spans=[],run=null,note='',hints=S.hints!==false;
+let cl=[],c2=[],tLimit=0,warm=false,isReplay=false,gW=0,lastS=null,actx=null,lastRh=null,wT=0,gSel='',text='',typed=[],first=[],pos=0,t0=0,last=0,done=false,keys=0,good=0,timer=null,spans=[],run=null,note='',hints=S.hints!==false;
 const track=$('track'),ta=$('ta'),startEl=$('start'),stage=$('stage');
-function load(t,n){
+function clusters(t){
+  if(/^[\x00-\x7f]*$/.test(t)||!window.Intl||!Intl.Segmenter)return [...t].map((c,i)=>[i,i+1]);
+  return [...new Intl.Segmenter('hi',{granularity:'grapheme'}).segment(t)].map(s=>[s.index,s.index+s.segment.length]);
+}
+function load(t,n,o){
+  o=o||{};
   text=t;note=n||note;typed=[];first=new Array(t.length).fill(null);pos=0;t0=0;done=false;keys=0;good=0;clearInterval(timer);
+  tLimit=o.tl||0;warm=!!o.warm;isReplay=!!o.replay;
   run={chars:{},bi:{},conf:{},words:{},slow:{},seen:[],iv:[]};wT=0;
-  track.innerHTML=[...t].map(c=>c===' '?'<span class="s"> </span>':'<span>'+esc(c)+'</span>').join('');
+  cl=clusters(t);c2=new Array(t.length);cl.forEach(([a,b],i)=>{for(let k=a;k<b;k++)c2[k]=i});
+  track.classList.toggle('hi',cfg.mode==='hindi'&&!warm&&!isReplay);
+  track.innerHTML=cl.map(([a,b])=>{const s=t.slice(a,b);return s===' '?'<span class="s"> </span>':s==='\n'?'<span class="nl">↵</span>':s==='\t'?'<span class="s">  </span>':'<span>'+esc(s)+'</span>'}).join('');
   spans=[...track.children];
+  const hs=S.hist.filter(x=>x.m===(warm?'warm':cfg.mode)).slice(-10);gW=cfg.ghost&&!warm?Math.max(0,...hs.map(x=>x.wpm)):0;
+  if(gW){const g=document.createElement('i');g.id='ghost';track.appendChild(g)}
   $('result').classList.remove('on');stage.classList.remove('typing');
-  $('note').textContent=note;
-  for(let i=0;i<spans.length;i++)spans[i].className=text[i]===' '?'s':'';
+  const showWarm=!warm&&!tLimit&&!isReplay&&!(S.daily.days[today()]>0)&&S.daily.warm!==today();
+  $('note').innerHTML=esc2(note)+(showWarm?' <button id="warmBtn">Warm up for 30 seconds first</button>':'');
+  if(showWarm)$('warmBtn').onclick=e=>{e.stopPropagation();warmUp()};
   follow();live();
 }
+function esc2(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function paint(i){
-  const s=spans[i];if(!s)return;
-  let c=text[i]===' '?'s':'';
-  if(i<pos)c+=typed[i]===text[i]?(first[i]===false?' f':' d'):' x';
+  const ci=c2[i];if(ci===undefined)return;const s=spans[ci];if(!s)return;
+  const [a,b]=cl[ci],str=text.slice(a,b);
+  let c=str===' '||str==='\t'?'s':str==='\n'?'nl':'';
+  if(b<=pos){let x=false,f=false;for(let k=a;k<b;k++){if(typed[k]!==text[k])x=true;if(first[k]===false)f=true}c+=x?' x':f?' f':' d'}
+  else if(a<pos)c+=' p';
   s.className=c;
 }
+function hiStep(ch){
+  for(const [code,v] of Object.entries(window.INSCRIPT||{})){const i=v.indexOf(ch);if(i>=0&&ch){const key=window.CODEKEY[code];return {f:ch===' '?8:QF[key]??-1,shift:i===1,key,sf:i===1?((QF[key]??0)<=3?7:0):-1}}}
+  return {f:-1,shift:false,key:'',sf:-1};
+}
 function follow(){
-  const s=spans[Math.min(pos,spans.length-1)];
-  const x=s?(pos>=spans.length?s.offsetLeft+s.offsetWidth:s.offsetLeft):0;
+  const ci=c2[Math.min(pos,text.length-1)],s=spans[ci];
+  const x=s?(pos>=text.length?s.offsetLeft+s.offsetWidth:s.offsetLeft):0;
   track.style.transform=`translate(${-x}px,-50%)`;
   const ch=text[pos];
   if(ch===undefined){stage.style.setProperty('--fc','var(--vio)');$('flabel').textContent='';$('mini').innerHTML=miniHands(-1,-1);return}
-  const st=steps(ch)[0];const f=st.f<0?-1:st.f;
+  const hiM=track.classList.contains('hi');
+  const st=hiM?hiStep(ch):ch==='\n'?{f:fingerOf("'"),shift:false,sf:-1}:steps(ch)[0];const f=st.f<0?-1:st.f;
   stage.style.setProperty('--fc',f>=0?FC[f]:'var(--vio)');
-  $('flabel').textContent=f>=0?(ch===' '?'Thumb · space':FN[f]+(st.shift?' + '+(st.sf===0?'left':'right')+' shift':'')):'';
+  $('flabel').textContent=f>=0?(ch===' '?'Thumb · space':ch==='\n'?FN[f]+' · Enter':FN[f]+(st.shift?' + '+(st.sf===0?'left':'right')+' shift':'')+(hiM?' · key '+(st.shift?'Shift+':'')+(st.key===' '?'space':st.key):'')):'';
   $('mini').innerHTML=miniHands(f,st.shift?st.sf:-1);
 }
 function miniHands(f,sf){
@@ -653,40 +747,61 @@ function type(ch){
   if(done||!text)return;
   const now=performance.now();
   if(!t0){t0=now;last=now;timer=setInterval(live,250);stage.classList.add('typing')}
+  if(tLimit&&now-t0>=tLimit*1000){finish();return}
   if(first[pos]===null&&text[pos]!==' '&&(pos===0||text[pos-1]===' '))wT=now;
   const ok=ch===text[pos];keys++;if(ok)good++;
   if(first[pos]===null){first[pos]=ok;rec(pos,ok,ch,now-last);if(ok&&keys>1&&now-last<3000)run.iv.push([now-last,pos])}
   last=now;
-  if(!ok&&cfg.strict){const s=spans[pos];s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake','x');live();return}
-  typed[pos]=ch;pos++;if(text[pos-1]!==' '&&(pos>=text.length||text[pos]===' '))wordDone(pos,now);
-  paint(pos-1);if(spans[pos])spans[pos].classList.remove('x','shake');follow();
+  click(ok);
+  if(!ok&&cfg.strict){const s=spans[c2[pos]];s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake','x');live();return}
+  typed[pos]=ch;pos++;if(text[pos-1]!==' '&&text[pos-1]!=='\n'&&(pos>=text.length||text[pos]===' '||text[pos]==='\n'))wordDone(pos,now);
+  paint(pos-1);
+  if(text[pos-1]==='\n')while(text[pos]===' '||text[pos]==='\t'){typed[pos]=text[pos];first[pos]=true;pos++;paint(pos-1)}
+  paint(pos);if(spans[c2[pos]])spans[c2[pos]].classList.remove('shake');follow();
   if(pos>=text.length)finish();else live();
 }
 function back(word){
   if(done||pos===0)return;
-  do{pos--;typed[pos]=undefined;paint(pos)}while(word&&pos>0&&text[pos-1]!==' ');
+  do{pos--;typed[pos]=undefined;paint(pos)}while(pos>0&&((word&&text[pos-1]!==' ')||((text[pos]===' '||text[pos]==='\t')&&/^[ \t]*$/.test(text.slice(text.lastIndexOf('\n',pos-1)+1,pos))&&text.lastIndexOf('\n',pos-1)>=0)));
+  paint(pos+1);
   follow();live();
 }
 function stats(){
-  const el=t0?((done?last:performance.now())-t0)/60000:0;
+  let el=t0?((done?last:performance.now())-t0)/60000:0;if(tLimit)el=Math.min(el,tLimit/60);
   let corr=0;for(let i=0;i<pos;i++)if(typed[i]===text[i])corr++;
   const errs=first.filter(x=>x===false).length;
   return {wpm:el>0.002?Math.round(corr/5/el):0,raw:el>0.002?Math.round(pos/5/el):0,acc:keys?Math.round(good/keys*1000)/10:100,sec:Math.round(el*60),errs};
 }
 function live(){
   const s=stats();$('wpm').textContent=s.wpm;$('acc').textContent=s.acc;
-  $('tm').textContent=Math.floor(s.sec/60)+':'+String(s.sec%60).padStart(2,'0');
-  $('prog').style.width=(text.length?pos/text.length*100:0)+'%';
+  const now=performance.now();
+  if(tLimit){const left=Math.max(0,Math.ceil(tLimit-(t0?(now-t0)/1000:0)));$('tm').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('prog').style.width=(t0?Math.min(100,(now-t0)/10/tLimit):0)+'%';if(t0&&!done&&now-t0>=tLimit*1000){last=t0+tLimit*1000;finish();return}}
+  else{$('tm').textContent=Math.floor(s.sec/60)+':'+String(s.sec%60).padStart(2,'0');$('prog').style.width=(text.length?pos/text.length*100:0)+'%'}
+  const g=$('ghost');if(g&&t0&&!done){const gi=Math.min(text.length-1,Math.floor((now-t0)/60000*gW*5)),sp=spans[c2[gi]];if(sp)g.style.left=sp.offsetLeft+'px'}
+}
+function click(ok){
+  if(!cfg.sound)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
+    if(ok){const b=actx.createBuffer(1,Math.floor(actx.sampleRate*.03),actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;
+      const n=actx.createBufferSource();n.buffer=b;f.type='bandpass';f.frequency.value=2400+Math.random()*900;f.Q.value=1.2;g.gain.value=.5;n.connect(f).connect(g).connect(actx.destination);n.start(t)}
+    else{o.type='square';o.frequency.value=150;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.13)}
+  }catch(e){}
 }
 function finish(){
   done=true;clearInterval(timer);live();
   const s=stats();
-  S.hist.push({d:Date.now(),wpm:s.wpm,acc:s.acc,m:cfg.mode});if(S.hist.length>200)S.hist=S.hist.slice(-200);
+  const mKey=warm?'warm':cfg.mode;
+  S.hist.push({d:Date.now(),wpm:s.wpm,acc:s.acc,m:mKey});if(S.hist.length>200)S.hist=S.hist.slice(-200);
+  if(warm)S.daily.warm=today();
+  let tmsg='';
+  if(tLimit&&!warm){S.tests=S.tests||{};const b=S.tests[tLimit];if(!b||s.wpm>b.wpm){S.tests[tLimit]={wpm:s.wpm,acc:s.acc,d:Date.now()};tmsg=`<b>New best for the ${tLimit}-second test!</b>`+(b?` Up from ${b.wpm} wpm.`:'')}else tmsg=`Your best ${tLimit}-second test is ${b.wpm} wpm.`}
+  if(gW)tmsg+=(tmsg?' ':'')+(s.wpm>=gW?`You beat your ghost (${gW} wpm) by <b>${s.wpm-gW}</b>.`:`The ghost (${gW} wpm) won by ${gW-s.wpm} — chase it next round.`);
+  lastS=s;
   srUpdate();
   const g0=(S.daily.days[today()]||0)>=S.daily.goal*60;S.daily.days[today()]=(S.daily.days[today()]||0)+s.sec;const gNow=(S.daily.days[today()]||0)>=S.daily.goal*60;
   const rh=rhythm(run.iv);run.rh=rh;lastRh=rh;if(rh){S.rhythm.push({d:Date.now(),st:rh.steady,p:rh.pauses});if(S.rhythm.length>100)S.rhythm=S.rhythm.slice(-100)}
   let lmsg='';
-  if(cfg.mode==='lesson'){const i=cfg.lesson||0,L=LESSONS[i],pass=s.acc>=95&&s.wpm>=L.wpm,b=S.lessons.best[i];
+  if(cfg.mode==='lesson'&&!warm&&!isReplay){const i=cfg.lesson||0,L=LESSONS[i],pass=s.acc>=95&&s.wpm>=L.wpm,b=S.lessons.best[i];
     if(!b||s.wpm>b.wpm)S.lessons.best[i]={wpm:s.wpm,acc:s.acc,pass:pass||(b&&b.pass)};else if(pass)b.pass=true;
     if(pass){S.lessons.unlocked=Math.max(S.lessons.unlocked,i+1);if(i+1<LESSONS.length){cfg.lesson=i+1;lmsg=`<b>Lesson ${i+1} passed!</b> Next up: lesson ${i+2}, ${LESSONS[i+1].n}.`}else lmsg='<b>You finished the whole lesson path!</b> Adaptive mode will keep you sharp.'}
     else lmsg=`Lesson ${i+1} needs <b>95%</b> accuracy and <b>${L.wpm} wpm</b>. You got ${s.acc}% at ${s.wpm} wpm${s.acc<95?' — slow down a little and aim for clean keystrokes':' — accuracy is there, now a bit more pace'}.`}
@@ -695,50 +810,83 @@ function finish(){
   $('rWpm').innerHTML=s.wpm+'<small>wpm</small>';
   $('rMeta').innerHTML=`<b>${s.acc}%</b> accurate · <b>${s.errs}</b> slips · <b>${s.sec}s</b>${avg!==null?` · <b>${s.wpm>=avg?'+':''}${s.wpm-avg}</b> vs recent`:''}`;
   const t=tips(run,s);
-  let tip=lmsg||t[1]||t[0]||'';
+  let tip=warm?'Warmed up. Now the real thing.':lmsg||[tmsg,t[1]||t[0]].filter(Boolean).join(' ');
+  $('replayBtn').hidden=!(first.some(x=>x===false));
   if(gNow&&!g0)tip+=` <br><b>Daily goal done</b> — ${streak()}-day streak.`;
   $('rTip').innerHTML=tip;
-  $('nextBtn').textContent=cfg.mode==='lesson'?(lmsg.startsWith('<b>Lesson')?'Next lesson ↵':lmsg.startsWith('<b>You')?'Practise again ↵':'Try again ↵'):'Next paragraph ↵';
+  $('nextBtn').textContent=warm?'Start practice ↵':cfg.mode==='lesson'?(lmsg.startsWith('<b>Lesson')?'Next lesson ↵':lmsg.startsWith('<b>You')?'Practise again ↵':'Try again ↵'):'Next paragraph ↵';
   $('rStrip').innerHTML=rh?stripSVG(rh,46)+`<p>rhythm <b>${rh.steady}%</b> steady · <b>${rh.pauses}</b> pause${rh.pauses===1?'':'s'}${rh.hes.length?' · hesitates before <b>'+rh.hes.slice(0,3).map(x=>esc(show(x[0]))).join(' ')+'</b>':''}</p>`:'';
   $('result').classList.add('on');$('insBtn').classList.add('new');
   scope='run';gSel='';
   $('nextBtn').focus({preventScroll:true});setTimeout(()=>ta.focus({preventScroll:true}),50);
 }
-function newText(){const g=generate();load(g.text,g.note);ta.focus({preventScroll:true})}
-function restart(){load(text,note);ta.focus({preventScroll:true})}
+function newText(){const g=generate();load(g.text,g.note,{tl:g.tl});ta.focus({preventScroll:true})}
+function restart(){load(text,note,{tl:tLimit,warm,replay:isReplay});ta.focus({preventScroll:true})}
 
+function keyChar(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return null;
+  if(track.classList.contains('hi')&&/^[\x20-\x7e]$/.test(e.key)&&window.INSCRIPT[e.code]){return window.INSCRIPT[e.code][e.shiftKey?1:0]||''}
+  return e.key.length===1?e.key:null;
+}
 ta.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();newText();return}
   if(e.key==='Tab'){e.preventDefault();restart();return}
-  if(e.key==='Enter'){e.preventDefault();if(done)newText();return}
+  if(e.key==='Enter'){e.preventDefault();if(done)$('nextBtn').click();else if(text[pos]==='\n')type('\n');return}
   if(e.key==='Backspace'){e.preventDefault();back(e.ctrlKey||e.altKey||e.metaKey);return}
-  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();type(e.key)}
+  const c=keyChar(e);if(c!==null){e.preventDefault();if(c)type(c)}
 });
-ta.addEventListener('input',()=>{const v=ta.value;ta.value='';for(const c of v)type(c==='\n'?' ':c)});
+ta.addEventListener('input',()=>{const v=ta.value.normalize('NFD');ta.value='';for(const c of v)type(c==='\n'&&text[pos]!=='\n'?' ':c)});
 ta.addEventListener('focus',()=>startEl.hidden=true);
 ta.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ta&&!done)startEl.hidden=false},150));
 stage.addEventListener('click',()=>ta.focus({preventScroll:true}));
 document.addEventListener('keydown',e=>{
-  if(document.activeElement===ta||drawerOpen||!menu.hidden)return;
+  if(document.activeElement===ta||drawerOpen||!menu.hidden||!$('dlg').hidden)return;
   if(e.target.closest&&e.target.closest('input,button')&&e.key!=='Escape')return;
   if(e.key==='Escape'){e.preventDefault();newText();return}
-  if(e.key==='Enter'&&done){e.preventDefault();newText();return}
-  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){ta.focus({preventScroll:true});e.preventDefault();type(e.key)}
+  if(e.key==='Enter'&&done){e.preventDefault();$('nextBtn').click();return}
+  const c=keyChar(e);if(c!==null){ta.focus({preventScroll:true});e.preventDefault();if(c)type(c)}
 });
-$('nextBtn').onclick=newText;
+$('nextBtn').onclick=()=>{if(isReplay||warm){isReplay=false;warm=false}newText()};
+$('replayBtn').onclick=()=>{
+  const ws=Object.keys(run.words),bs=Object.entries(run.bi).filter(([b,x])=>x.e>0).map(([b])=>b),out=[];
+  for(let r=0;r<3;r++){for(const w of ws)out.push(w);for(const b of bs)out.push(b+b)}
+  for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+  if(!out.length)return;load(out.join(' '),'Your mistakes from the last round, three times each.',{replay:true});ta.focus({preventScroll:true});
+};
+function warmUp(){const W=COMMON.filter(w=>w.length<=6),out=[];for(let i=0;i<120;i++)out.push(rnd(W));load(out.join(' '),'Warm-up: 30 seconds of easy words. Loosen up, no pressure.',{tl:30,warm:true});ta.focus({preventScroll:true})}
+$('shareBtn').onclick=shareCard;
+function shareCard(){
+  const s=lastS;if(!s)return;
+  const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
+  x.fillStyle='#ece6ff';x.fillRect(0,0,1200,630);
+  x.fillStyle='#1b1530';x.font='italic 64px "Instrument Serif", Georgia, serif';x.fillText('flow',70,110);x.fillStyle='#ff5c39';x.fillText('.',70+x.measureText('flow').width,110);
+  x.fillStyle='#1b1530';x.font='260px "Instrument Serif", Georgia, serif';x.fillText(String(s.wpm),60,400);
+  const ww=x.measureText(String(s.wpm)).width;x.fillStyle='#6d6488';x.font='64px "Instrument Serif", Georgia, serif';x.fillText('wpm',80+ww,400);
+  x.font='500 30px "DM Mono", monospace';x.fillStyle='#1b1530';x.fillText(`${s.acc}% accurate · ${s.sec}s`+(lastRh?` · rhythm ${lastRh.steady}%`:''),70,470);
+  x.fillStyle='#6d6488';x.font='26px "Inter Tight", sans-serif';x.fillText('gh-alpha7.github.io/typing-lab',70,570);
+  const R=ROWS;R.forEach((r,y)=>[...r].forEach((ch,i)=>{const st=run.chars[ch],rr=st&&st.a?st.e/st.a:0,X=700+i*46+y*14,Y=170+y*52;
+    x.fillStyle=rr?`rgba(255,92,57,${Math.min(1,.15+rr*4)})`:'#ffffff';x.beginPath();x.roundRect?x.roundRect(X,Y,40,44,8):x.rect(X,Y,40,44);x.fill();
+    x.fillStyle=rr>.2?'#fff':'#1b1530';x.font='500 20px "DM Mono", monospace';x.fillText(ch,X+13,Y+29)}));
+  x.fillStyle='#6d6488';x.font='22px "Inter Tight", sans-serif';x.fillText('where the slips were',700,350);
+  c.toBlob(async b=>{if(!b)return;const f=new File([b],'flow-result.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My typing result',text:`${s.wpm} wpm at ${s.acc}% on flow`});return}}catch(e){}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='flow-result.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png');
+}
 $('whyBtn').onclick=()=>openDrawer(Object.keys(run.slow).length?'words':'keys');
 
 /* ---------- sentence controls ---------- */
 const OPTS={
   goal:[[5,'5 minutes a day','A light daily habit'],[10,'10 minutes a day','Steady progress'],[15,'15 minutes a day','Faster progress'],[20,'20 minutes a day','Serious practice'],[30,'30 minutes a day','Intensive']],
-  mode:[['adaptive','adaptive','Natural sentences tuned to your weak keys'],['lesson','the lesson path','Step by step: home row to symbols'],['tough','tough','Long, oddly spelled words'],['drill','weak-key drill','Repeated patterns of your worst keys, then real words'],['numsym','numbers & symbols','Digits, shift characters, brackets']],
+  mode:[['adaptive','adaptive','Natural sentences tuned to your weak keys'],['test','a timed test','15 to 120 seconds, against the clock'],['lesson','the lesson path','Step by step: home row to symbols'],['code','code','Real snippets: brackets, symbols, indentation'],['custom','my own text','Paste anything you like'],['hindi','Hindi (Inscript)','Hindi sentences on the Inscript layout'],['tough','tough','Long, oddly spelled words'],['drill','weak-key drill','Repeated patterns of your worst keys, then real words'],['numsym','numbers & symbols','Digits, shift characters, brackets']],
   keys:[['lower','a–z only','Lowercase letters'],['letters','letters + capitals','Both cases, all 26 letters'],['alnum','letters + numbers','Adds every digit 0–9'],['all','every key','Letters, capitals, digits and all symbols']],
   len:[[3,'a short paragraph','About 3 sentences'],[5,'a medium paragraph','About 5 sentences'],[8,'a long paragraph','About 8 sentences']],
-  strict:[[false,'keep going','Errors are marked, you move on'],[true,'stop','Must press the right key to continue']]
+  strict:[[false,'keep going','Errors are marked, you move on'],[true,'stop','Must press the right key to continue']],
+  lang:[['javascript','JavaScript','Arrow functions, template strings'],['python','Python','Indentation, f-strings, comprehensions'],['go','Go','Braces, := and channels'],['sql','SQL','Queries in capitals'],['html','HTML & CSS','Tags, attributes, selectors']],
+  tsec:[[15,'15 seconds','A quick sprint'],[30,'30 seconds','The classic'],[60,'60 seconds','The standard test'],[120,'2 minutes','Endurance']]
 };
 const menu=$('menu');let menuFor=null;
 function label(o){if(o==='mode'&&cfg.mode==='lesson'){const i=cfg.lesson||0;return 'lesson '+(i+1)+' ('+LESSONS[i].n.toLowerCase()+')'}const v=o==='strict'?cfg.strict:cfg[o];const it=OPTS[o].find(x=>x[0]===v);return it?it[1]:''}
-function syncPills(){document.querySelectorAll('.pill').forEach(b=>b.textContent=label(b.dataset.o));$('keysPart').hidden=cfg.mode==='lesson'}
+function syncPills(){document.querySelectorAll('.pill').forEach(b=>b.textContent=label(b.dataset.o));const m=cfg.mode;$('keysPart').hidden=['lesson','code','custom','hindi'].includes(m);$('langPart').hidden=m!=='code';$('lenPart').hidden=['test','custom'].includes(m);$('tsecPart').hidden=m!=='test'}
 document.querySelector('.sentence').addEventListener('click',e=>{
   const b=e.target.closest('.pill');if(!b)return;e.stopPropagation();openMenu(b.dataset.o,b);
 });
@@ -758,6 +906,7 @@ menu.addEventListener('click',e=>{
   if(menuFor==='goal'){S.daily.goal=v;save();renderGoal();closeMenu();return}
   cfg[menuFor]=v;
   if(menuFor==='mode'&&v==='lesson')cfg.lesson=Math.min(S.lessons.unlocked,LESSONS.length-1);
+  if(menuFor==='mode'&&v==='custom'){save();syncPills();closeMenu();openCustom();return}
   if(menuFor==='keys'){Object.assign(cfg,KEYSETS[v]);if(cfg.mode==='numsym'&&v!=='all')cfg.mode='adaptive'}
   if(menuFor==='mode'&&v==='numsym'){cfg.keys='all';Object.assign(cfg,KEYSETS.all)}
   const o=menuFor;save();syncPills();closeMenu();
@@ -839,8 +988,10 @@ $('gw').addEventListener('input',e=>{const v=e.target.value.trim();if(v){documen
 
 function renderIns(){
   document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  ['lessons','keys','words','rhythm','prog'].forEach(t=>$('t-'+t).hidden=t!==tab);
-  document.querySelector('.seg').style.visibility=tab==='lessons'?'hidden':'visible';
+  ['lessons','keys','words','rhythm','prog','settings'].forEach(t=>$('t-'+t).hidden=t!==tab);
+  document.querySelector('.seg').style.visibility=['lessons','settings'].includes(tab)?'hidden':'visible';
+  renderSettings();
+  const T=S.tests||{};$('tests').innerHTML=[15,30,60,120].map(k=>`<div><b>${T[k]?T[k].wpm:'–'}</b><small>${k<60?k+' s':k/60+' min'}${T[k]?' · '+T[k].acc+'%':''}</small></div>`).join('');
   renderLessons();
   const hasRun=run&&Object.keys(run.chars).length>0;if(!hasRun)scope='all';
   document.querySelectorAll('#scope button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===scope);if(b.dataset.s==='run')b.disabled=!hasRun});
@@ -888,6 +1039,38 @@ function renderIns(){
   const h=S.hist.slice(-20),mx=Math.max(10,...h.map(x=>x.wpm));
   $('hist').innerHTML=h.length?h.map(x=>`<div title="${x.wpm} WPM, ${x.acc}% accuracy"><b>${x.wpm}</b><i class="${x.acc<95?'lo':''}" style="height:${x.wpm/mx*78}%"></i>${Math.round(x.acc)}%</div>`).join(''):'<p class="empty">Your rounds will show up here.</p>';
 }
+/* ---------- settings ---------- */
+let fSel=0,deferredInstall=null;
+function renderSettings(){
+  $('laySw').innerHTML=Object.entries(window.LAYOUTS).map(([k,L])=>`<button class="chipb" data-lay="${k}" aria-pressed="${cfg.layout===k}">${L.name}</button>`).join('');
+  $('sndBtn').setAttribute('aria-pressed',!!cfg.sound);$('ghostBtn').setAttribute('aria-pressed',!!cfg.ghost);
+  $('fpal').innerHTML=FN.slice(0,8).map((n,i)=>`<button data-f="${i}" style="--f:${FC[i]}" aria-pressed="${i===fSel}">${n}</button>`).join('');
+  $('fKb').innerHTML=GROWS.slice(0,4).map(r=>'<div class="kr">'+r.map(k=>{if(Array.isArray(k))return `<div class="k wide" style="--f:${FC[k[1]]}">${k[0]}</div>`;const f=fingerOf(k[0]);return `<div class="k" data-k="${esc(k[0])}" style="--f:${FC[f]};background:color-mix(in srgb,var(--f) 30%,var(--key))" title="${FN[f]}">${esc(k)}</div>`}).join('')+'</div>').join('');
+  $('instBtn').hidden=!deferredInstall;
+}
+$('laySw').onclick=e=>{const b=e.target.closest('[data-lay]');if(!b)return;cfg.layout=b.dataset.lay;S.fmap={};save();buildLayout();renderIns();syncPills();if(!t0)follow()};
+$('sndBtn').onclick=()=>{cfg.sound=!cfg.sound;save();renderSettings();if(cfg.sound)click(true)};
+$('ghostBtn').onclick=()=>{cfg.ghost=!cfg.ghost;save();renderSettings()};
+$('fpal').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;fSel=+b.dataset.f;renderSettings()};
+$('fKb').onclick=e=>{const k=e.target.closest('[data-k]');if(!k)return;S.fmap=S.fmap||{};S.fmap[k.dataset.k]=fSel;save();buildLayout();renderSettings();follow()};
+$('fReset').onclick=()=>{S.fmap={};save();buildLayout();renderSettings();follow()};
+function bkMsg(t){$('bkMsg').textContent=t}
+$('expBtn').onclick=()=>{save();const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='flow-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);bkMsg('Backup downloaded.')};
+$('copyBtn').onclick=async()=>{save();const code='FLOW1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(code);bkMsg('Sync code copied. Paste it on your other device.')}catch(e){$('impCode').value=code;$('impCode').select();bkMsg('Copy the code from the box below.')}};
+function loadData(obj){if(!obj||typeof obj!=='object'||!obj.chars)throw 0;for(const k of Object.keys(S))delete S[k];Object.assign(S,obj);for(const k of ['chars','bi','conf','words','slow','sr'])S[k]=S[k]||{};S.hist=S.hist||[];S.rhythm=S.rhythm||[];S.recent=S.recent||[];S.daily=S.daily||{goal:10,days:{}};S.lessons=S.lessons||{unlocked:0,best:{}};Object.assign(cfg,S.cfg||{});save();buildLayout();renderGoal();syncPills();renderIns();bkMsg('Loaded. Your stats are restored.')}
+$('impBtn').onclick=()=>{const v=$('impCode').value.trim();try{loadData(JSON.parse(decodeURIComponent(escape(atob(v.replace(/^FLOW1:/,''))))))}catch(e){bkMsg('That code did not work. Copy the whole code and try again.')}};
+$('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadData(JSON.parse(t))}catch(err){bkMsg('That file is not a flow backup.')}})};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(drawerOpen)renderSettings()});
+$('instBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;renderSettings()};
+if(/iphone|ipad/i.test(navigator.userAgent))$('instTxt').textContent='On iPhone or iPad: tap Share, then "Add to Home Screen".';
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- custom text dialog ---------- */
+function openCustom(){$('customTa').value=S.custom||'';$('dlg').hidden=false;$('customTa').focus()}
+function closeCustom(){$('dlg').hidden=true}
+$('dlgCancel').onclick=()=>{closeCustom();if(!S.custom){cfg.mode='adaptive';save();syncPills()}};
+$('dlgGo').onclick=()=>{const v=$('customTa').value.trim();if(!v)return;S.custom=v.slice(0,20000);cfg.mode='custom';save();syncPills();closeCustom();newText()};
+$('dlg').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('dlgCancel').click()});
+
 let armed=false;
 $('resetBtn').onclick=function(){
   if(!armed){armed=true;this.textContent='Tap again to erase everything';setTimeout(()=>{armed=false;this.textContent='Reset all stats'},3000);return}
@@ -900,7 +1083,7 @@ document.fonts&&document.fonts.ready.then(()=>follow());
 /* ---------- boot ---------- */
 function start(d){
   syncPills();syncHints();renderGoal();
-  if(d&&d.text)load(d.text,d.note);else{const g=generate();load(g.text,g.note)}
+  if(d&&d.text)load(d.text,d.note);else{const g=generate();load(g.text,g.note,{tl:g.tl})}
 }
 window.claude?.hot?.snapshot?.(()=>({text,note}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
