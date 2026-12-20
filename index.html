@@ -26,6 +26,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--vio);outline-of
 .mark{font:italic 34px/1 "Instrument Serif",serif;letter-spacing:-.01em}
 .mark b{color:var(--hot);font-style:normal}
 .topr{display:flex;gap:6px;align-items:center}
+.topr{flex-wrap:wrap;justify-content:flex-end}
+.goal{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;min-height:44px;border-radius:999px;text-align:left}
+.goal:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.goal svg{width:34px;height:34px}
+.goal span{display:flex;flex-direction:column;line-height:1.15}
+.goal b{font-size:13.5px;font-weight:600}.goal small{font-size:11.5px;color:var(--mute)}
+.goal.met b{color:var(--hot)}
+@media(max-width:640px){#hintBtn{display:none}.goal small{display:none}}
 .topl{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .lkbox{display:flex;gap:6px}
 .lkbox .lk-like,.lkbox .lk-home{background:color-mix(in srgb,var(--card) 80%,transparent);border-color:var(--line);color:var(--ink);height:34px}
@@ -42,6 +50,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--vio);outline-of
 <div class="top">
   <div class="topl"><div class="mark">flow<b>.</b></div><span class="lkbox"><a class="lk-home"></a><button class="lk-like" data-like-key="project-typing-lab" data-like-name="Flow typing"></button></span></div>
   <div class="topr">
+    <button class="goal" id="goalBtn" title="Daily goal"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="goalRing" cx="18" cy="18" r="14" fill="none" stroke="var(--hot)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 88" transform="rotate(-90 18 18)"/></svg><span><b id="goalTxt">0/10 min</b><small id="streakTxt">no streak yet</small></span></button>
+    <button class="ghost" id="lessonBtn">Lessons</button>
     <button class="ghost" id="hintBtn" aria-pressed="true">Finger hints</button>
     <button class="ghost" id="insBtn">Insights<span class="dot"></span></button>
   </div>
@@ -61,7 +71,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 
 .menu button[aria-current=true]{color:var(--vio);font-weight:600}
 </style>
 <main id="main">
-  <p class="sentence">Type <button class="pill" data-o="mode"></button> text using <button class="pill" data-o="keys"></button>, <button class="pill" data-o="len"></button>, and <button class="pill" data-o="strict"></button> on mistakes.</p>
+  <p class="sentence">Type <button class="pill" data-o="mode"></button><span id="keysPart"> text using <button class="pill" data-o="keys"></button></span>, <button class="pill" data-o="len"></button>, and <button class="pill" data-o="strict"></button> on mistakes.</p>
   <p class="note" id="note"></p>
   <div class="menu" id="menu" hidden></div>
 
@@ -113,6 +123,10 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 
 .rmeta b{color:var(--ink);font-weight:500}
 .rtip{max-width:560px;font-size:17px;margin:22px 0 0;line-height:1.55}
 .rtip code,.drawer code{font:500 .95em "DM Mono",monospace;background:color-mix(in srgb,var(--vio) 12%,transparent);padding:1px 5px;border-radius:5px}
+.rstrip{width:min(620px,92%);margin-top:20px}
+.rstrip svg{width:100%;height:46px;display:block}
+.rstrip p{margin:6px 0 0;font:500 13px "DM Mono",monospace;color:var(--mute)}
+.rstrip p b{color:var(--ink);font-weight:500}
 .racts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
 .solid{background:var(--ink);color:var(--bg);border-radius:999px;padding:12px 24px;min-height:48px;font-weight:600}
 .line{border:1.5px solid var(--line);border-radius:999px;padding:12px 22px;min-height:48px;font-weight:500}
@@ -122,6 +136,7 @@ kbd{font:inherit;color:var(--ink)}
   <div class="result" id="result">
     <div class="big" id="rWpm">0<small>wpm</small></div>
     <div class="rmeta" id="rMeta"></div>
+    <div class="rstrip" id="rStrip"></div>
     <p class="rtip" id="rTip"></p>
     <div class="racts"><button class="solid" id="nextBtn">Next paragraph ↵</button><button class="line" id="whyBtn">See what to fix</button></div>
   </div>
@@ -193,19 +208,59 @@ kbd{font:inherit;color:var(--ink)}
 .legend2{display:flex;gap:16px;font-size:12.5px;color:var(--mute);margin-top:10px}
 .legend2 span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .reset{margin-top:30px}
+.fingers{display:grid;gap:8px}
+.frow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em 4.6em 3.4em;gap:10px;align-items:center;font-size:13.5px}
+.frow .nm{display:flex;align-items:center;gap:7px;font-weight:500}
+.frow .nm::before{content:"";width:11px;height:11px;border-radius:4px;background:var(--f);flex:none}
+.frow .tr{height:9px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:5px;overflow:hidden}
+.frow .tr i{display:block;height:100%;background:var(--f);border-radius:5px}
+.frow span{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.frow.hd{font-size:11.5px;color:var(--mute)}.frow.hd .nm::before{display:none}
+.frow.worst .nm{color:var(--hot)}
+@media(max-width:520px){.frow{grid-template-columns:7em minmax(0,1fr) 3.2em 4em}.frow>:last-child{display:none}}
+.lessons{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lessons li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--key)}
+.lessons li.lock{opacity:.55}
+.lessons li.cur{border-color:var(--vio);box-shadow:0 0 0 1px var(--vio)}
+.lessons .no{font:28px/1 "Instrument Serif",serif;text-align:center;color:var(--mute)}
+.lessons li.pass .no{color:var(--vio)}
+.lessons b{display:block;font-weight:600}
+.lessons small{color:var(--mute);font-size:12.5px}
+.lessons kbd{font:500 12px "DM Mono",monospace;border:1px solid var(--line);border-radius:5px;padding:1px 5px;margin-right:3px;color:var(--ink);background:var(--card)}
+.lessons button{min-height:40px;padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;background:var(--ink);color:var(--card)}
+.lessons button:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.rbig svg{width:100%;height:120px;display:block}
+.rbig p{font:500 14px "DM Mono",monospace;color:var(--mute);margin:8px 0 0}.rbig p b{color:var(--ink);font-weight:500}
+.hist.sm{height:140px}.hist.days{height:150px;position:relative}
+.hist.days i.met{background:var(--hot)}
+.srq{display:flex;flex-wrap:wrap;gap:8px}
+.srq div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.srq b{display:block;font:30px/1 "Instrument Serif",serif}
+.srq small{color:var(--mute);font-size:12.5px}
+.srq .items{flex-basis:100%;border:0;padding:0;font-size:13.5px;color:var(--mute)}
+.srq .items code{margin:0 3px 3px 0;display:inline-block}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Insights" aria-hidden="true">
   <div class="dhead"><h2>Insights</h2><button class="xb" id="closeBtn" aria-label="Close insights">×</button></div>
   <div class="tabs" role="tablist">
+    <button role="tab" data-tab="lessons" aria-selected="false">Lessons</button>
     <button role="tab" data-tab="keys" aria-selected="true">Keys</button>
     <button role="tab" data-tab="words" aria-selected="false">Words &amp; fingers</button>
+    <button role="tab" data-tab="rhythm" aria-selected="false">Rhythm</button>
     <button role="tab" data-tab="prog" aria-selected="false">Progress</button>
     <span class="sp"></span>
     <div class="seg" id="scope"><button data-s="run">Last run</button><button data-s="all">All time</button></div>
   </div>
   <div class="dbody">
+    <section class="tab" id="t-lessons" hidden>
+      <h3>Lesson path</h3><p class="sub">Learn the keyboard one group of keys at a time. Pass a lesson with 95% accuracy and its speed target to unlock the next.</p>
+      <ol class="lessons" id="lessonList"></ol>
+    </section>
     <section class="tab" id="t-keys">
+      <h3>Your fingers</h3><p class="sub">Error rate, average reach time and share of keystrokes for each finger.</p>
+      <div class="fingers" id="fingers"></div>
+      <ul class="tips" id="fTips"></ul>
       <h3>Where your fingers slip</h3><p class="sub">Redder keys miss more often. The number is the error rate on first try.</p>
       <div class="kb heat" id="kb"></div>
       <div class="cols">
@@ -224,7 +279,20 @@ kbd{font:inherit;color:var(--ink)}
       <h3>Why it's slow</h3><ul class="tips" id="gTips"></ul>
       <h3>Words you missed</h3><p class="sub">They come back in adaptive paragraphs. Tap one for its finger guide.</p><div class="words" id="wWords"></div>
     </section>
+    <section class="tab" id="t-rhythm" hidden>
+      <h3>Rhythm</h3><p class="sub">Each bar is the gap before one correct keystroke. Even bars mean a steady rhythm; tall red bars are pauses.</p>
+      <div class="rbig" id="rBig"></div>
+      <div class="cols">
+        <div><h3>Keys you pause before</h3><p class="sub">Your eyes or fingers hesitate here</p><div class="rows" id="rHes"></div></div>
+        <div><h3>Steadiness over time</h3><p class="sub">Last 20 rounds, 100 = perfectly even</p><div class="hist sm" id="rHist"></div></div>
+      </div>
+      <ul class="tips" id="rTips"></ul>
+    </section>
     <section class="tab" id="t-prog" hidden>
+      <h3>Daily practice</h3><p class="sub" id="dSub"></p>
+      <div class="hist days" id="dHist"></div>
+      <h3>Review queue</h3><p class="sub">Spaced repetition: weak keys, pairs and words come back when they are due, and rest once you have them.</p>
+      <div class="srq" id="srq"></div>
       <h3>Last 20 rounds</h3><p class="sub">Words per minute; the label under each bar is accuracy.</p>
       <div class="hist" id="hist"></div>
       <div class="legend2"><span style="--c:var(--vio)">95%+ accuracy</span><span style="--c:var(--hot)">below 95%</span></div>
@@ -234,6 +302,7 @@ kbd{font:inherit;color:var(--ink)}
   </div>
 </aside>
 
+<script src="js/bank.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -244,6 +313,7 @@ S.chars=S.chars||{};S.bi=S.bi||{};S.conf=S.conf||{};S.words=S.words||{};S.hist=S
 const cfg=Object.assign({mode:'adaptive',len:5,keys:'all',caps:true,punct:true,nums:true,strict:false},S.cfg||{});
 const KEYSETS={lower:{caps:false,nums:false,punct:false},letters:{caps:true,nums:false,punct:false},alnum:{caps:true,nums:true,punct:false},all:{caps:true,nums:true,punct:true}};
 Object.assign(cfg,KEYSETS[cfg.keys]||KEYSETS.all);
+S.sr=S.sr||{};S.daily=S.daily||{goal:10,days:{}};S.lessons=S.lessons||{unlocked:0,best:{}};S.rhythm=S.rhythm||[];S.recent=S.recent||[];
 const save=()=>{S.cfg=cfg;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
 /* ---------- word banks ---------- */
@@ -265,17 +335,29 @@ const art=w=>/^[aeiou]/.test(w)?'an':'a';
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- weakness model ---------- */
-const rate=s=>s?(s.e+0.3)/(s.a+4):0;
+const rate=s=>{if(!s)return 0;const life=(s.e+0.3)/(s.a+4);return s.r!=null&&s.a>=5?s.r*.7+life*.3:life};
+/* spaced repetition: Leitner boxes. due items are boosted, items you have mastered rest */
+const SRI=[0,10*60e3,864e5,3*864e5,7*864e5,21*864e5];
+function srF(k){const x=S.sr[k];if(!x)return 1;if(x.due<=Date.now())return 1.6;return x.b>=2?.3:.7}
+function srUpdate(){
+  const t=Date.now();
+  const upd=(k,good)=>{let x=S.sr[k];if(!x){if(good)return;x=S.sr[k]={b:0,due:t}}
+    if(good){if(x.due<=t){x.b=Math.min(5,x.b+1);x.due=t+SRI[x.b]}}else{x.b=0;x.due=t}};
+  for(const [c,s] of Object.entries(run.chars))if(s.a>=2&&c!==' ')upd('c:'+c,s.e/s.a<=.05);
+  for(const [b,s] of Object.entries(run.bi))if(s.a>=2)upd('b:'+b,s.e===0);
+  for(const w of run.seen)upd('w:'+w,!run.words[w]);
+  const ks=Object.keys(S.sr);if(ks.length>900)ks.filter(k=>S.sr[k].b>=5).slice(0,200).forEach(k=>delete S.sr[k]);
+}
 function baseRate(){let a=0,e=0;for(const k in S.chars){a+=S.chars[k].a;e+=S.chars[k].e}return a?e/a:0}
 function avgMs(){let t=0,n=0;for(const k in S.chars){t+=S.chars[k].t||0;n+=S.chars[k].n||0}return n?t/n:0}
 let BASE=0;
 let EXPO=0;
 function expoAvg(){let a=0,n=0;for(const c of 'abcdefghijklmnopqrstuvwxyz'){a+=S.chars[c]?S.chars[c].a:0;n++}return a/n}
-function wordScore(w){let x=0;w=w.toLowerCase();for(let i=0;i<w.length;i++){x+=Math.max(0,rate(S.chars[w[i]])-BASE);if(/[a-z]/.test(w[i])){const a=S.chars[w[i]]?S.chars[w[i]].a:0;if(a<EXPO*.5)x+=.02*(1-a/(EXPO*.5||1))}if(i)x+=1.5*Math.max(0,rate(S.bi[w.slice(i-1,i+1)])-BASE)}return x}
+function wordScore(w){let x=0;w=w.toLowerCase();for(let i=0;i<w.length;i++){x+=Math.max(0,rate(S.chars[w[i]])-BASE)*srF('c:'+w[i]);if(/[a-z]/.test(w[i])){const a=S.chars[w[i]]?S.chars[w[i]].a:0;if(a<EXPO*.5)x+=.02*(1-a/(EXPO*.5||1))}if(i){const b=w.slice(i-1,i+1);x+=1.5*Math.max(0,rate(S.bi[b])-BASE)*srF('b:'+b)}}return x}
 function pick(list){
   if(cfg.mode==='tough'){const ws=list.map(w=>w.length**2);return wpick(list,ws)}
   if(cfg.mode!=='adaptive')return rnd(list);
-  const ws=list.map(w=>1+25*wordScore(w)+(S.words[w]?2:0));return wpick(list,ws);
+  const ws=list.map(w=>1+25*wordScore(w)+(S.words[w]?2*srF('w:'+w):0));return wpick(list,ws);
 }
 function wpick(list,ws){let t=0;for(const w of ws)t+=w;let r=Math.random()*t;for(let i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i]}return list[list.length-1]}
 
@@ -369,14 +451,59 @@ function coverKeys(t){
   }
   return extra.length?t+' '+extra.join(' '):t;
 }
+/* natural paragraphs: score every sentence in the bank against your weak spots */
+function natural(){
+  const B=window.BANK||[];
+  const ok=B.map((s,i)=>i).filter(i=>cfg.nums||!/[0-9]/.test(B[i]));
+  const sc=ok.map(i=>{let x=0;for(const w of B[i].toLowerCase().match(/[a-z']+/g)||[]){x+=wordScore(w);if(S.words[w])x+=.15*srF('w:'+w)}return x/Math.max(30,B[i].length)});
+  const mx=Math.max(1e-9,...sc),recent=new Set(S.recent);
+  const ws=ok.map((i,j)=>((sc[j]/mx)**1.5+.12)*(recent.has(i)?.03:1));
+  const out=[],used=new Set();
+  for(let n=0;n<cfg.len&&used.size<ok.length;n++){let k;for(let t=0;t<20;t++){k=wpick(ok,ws);if(!used.has(k))break}used.add(k);out.push(B[k])}
+  S.recent=[...S.recent,...used].slice(-90);
+  return out.join(' ');
+}
+const LESSONS=[
+  {n:'Home row',k:'asdfjkl;',nw:'asdfjkl;',wpm:12},
+  {n:'Home row + g h',k:'asdfghjkl;',nw:'gh',wpm:14},
+  {n:'Top row: e i r u',k:'asdfghjkl;eiru',nw:'eiru',wpm:16},
+  {n:'Top row: t y o w',k:'asdfghjkl;eirutyow',nw:'tyow',wpm:18},
+  {n:'Top row: q p',k:'asdfghjkl;eirutyowqp',nw:'qp',wpm:18},
+  {n:'Bottom row: c v n m',k:'asdfghjkl;eirutyowqpcvnm',nw:'cvnm',wpm:20},
+  {n:'Bottom row: x z b , .',k:'asdfghjkl;eirutyowqpcvnmxzb,.',nw:'xzb,.',wpm:20},
+  {n:'Capitals with Shift',k:'',nw:'Shift',wpm:22,caps:1},
+  {n:'Number row',k:'',nw:'1234567890',wpm:20,nums:1},
+  {n:'Symbols',k:'',nw:'!@#$%^&*()',wpm:18,sym:1},
+];
+function lessonText(i){
+  const L=LESSONS[i];
+  if(L.sym){const r=numsym();return r.text}
+  if(L.caps){const B=(window.BANK||[]).filter(s=>!/[0-9]/.test(s));const out=[];for(let n=0;n<cfg.len;n++)out.push(rnd(B));
+    const sv={caps:cfg.caps,nums:cfg.nums,punct:cfg.punct};Object.assign(cfg,{caps:true,nums:false,punct:false});
+    const t=coverKeys(out.join(' ').replace(/[^A-Za-z ,.']/g,'').replace(/\s+/g,' '));Object.assign(cfg,sv);return t}
+  if(L.nums){const W=window.LWORDS||COMMON,out=[];for(let n=0;n<cfg.len*8;n++)out.push(Math.random()<.5?String(ri(0,9999)):rnd(W));
+    const sv={caps:cfg.caps,nums:cfg.nums,punct:cfg.punct};Object.assign(cfg,{caps:false,nums:true,punct:false});
+    const t=coverKeys(out.join(' '));Object.assign(cfg,sv);return t.replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim()}
+  const letters=[...L.k].filter(c=>/[a-z]/.test(c)),nl=[...L.nw].filter(c=>/[a-z]/.test(c)),np=[...L.nw].filter(c=>!/[a-z]/.test(c));
+  const pool=[...new Set([...(window.LWORDS||[]),...COMMON,...ALL])].filter(w=>w.length>1&&[...w].every(c=>letters.includes(c)));
+  const fresh=pool.filter(w=>nl.some(c=>w.includes(c)));
+  const out=[],home=letters.filter(c=>!nl.includes(c));
+  for(const c of nl){const o=()=>rnd(home.length?home:letters);out.push(c+c,c+o(),o()+c,c+o()+c)}
+  const N=cfg.len*9;
+  for(let n=0;n<N;n++){let w=rnd(fresh.length&&Math.random()<.65?fresh:pool.length?pool:letters);
+    if(np.length&&Math.random()<.3)w+=rnd(np);out.push(w)}
+  return out.join(' ');
+}
 function generate(){
   BASE=baseRate();EXPO=expoAvg();
+  if(cfg.mode==='lesson'){const i=Math.min(cfg.lesson||0,LESSONS.length-1),L=LESSONS[i];
+    return {text:lessonText(i),note:`Lesson ${i+1} of ${LESSONS.length}: ${L.n}. Pass with 95% accuracy and ${L.wpm} wpm.`}}
   if(cfg.mode==='drill')return drill();
   if(cfg.mode==='numsym')return numsym();
-  const out=[];for(let i=0;i<cfg.len;i++)out.push(sentence());
+  const out=[];if(cfg.mode==='adaptive'&&(window.BANK||[]).length)out.push(natural());else for(let i=0;i<cfg.len;i++)out.push(sentence());
   out.push(coverKeys(coverAll(out.splice(0).join(' '))));
   const note=cfg.mode==='tough'?'Long, oddly spelled words: double letters, silent letters and rare combos like “phl”, “gn”, “xy”.':
-    (Object.keys(S.chars).length?'Words are weighted toward your weak characters, letter pairs and under-practised letters, and words you missed come back.':'Fresh random paragraph. After your first round, it starts leaning toward your weak keys.');
+    (Object.keys(S.chars).length?'Natural sentences picked for your weak keys and pairs; keys you have mastered rest, keys that are due come back.':'Natural sentences, fresh each round. After your first round they lean toward your weak keys.');
   return {text:polish(out.join(' ')),note:note+({lower:' Every paragraph uses all 26 letters (a–z).',letters:' Every paragraph uses all 26 letters in both lower and upper case.',alnum:' Every paragraph uses all 26 letters, every capital and all digits 0–9.',all:' Every paragraph covers the whole keyboard: all letters, capitals, digits 0–9 and every symbol.'})[cfg.keys]};
 }
 const HELP={adaptive:'Adaptive: a new paragraph each round that leans on your weak keys and missed words.',tough:'Tough words: long, unusual spellings and awkward letter combinations.',drill:'Weak-key drill: repeated patterns of your worst keys and pairs, then real words using them.',numsym:'Numbers & symbols: digits, shift characters, brackets and email-style strings.'};
@@ -466,11 +593,11 @@ function guideWord(w){
 }
 
 /* ---------- engine ---------- */
-let wT=0,gSel='',text='',typed=[],first=[],pos=0,t0=0,last=0,done=false,keys=0,good=0,timer=null,spans=[],run=null,note='',hints=S.hints!==false;
+let lastRh=null,wT=0,gSel='',text='',typed=[],first=[],pos=0,t0=0,last=0,done=false,keys=0,good=0,timer=null,spans=[],run=null,note='',hints=S.hints!==false;
 const track=$('track'),ta=$('ta'),startEl=$('start'),stage=$('stage');
 function load(t,n){
   text=t;note=n||note;typed=[];first=new Array(t.length).fill(null);pos=0;t0=0;done=false;keys=0;good=0;clearInterval(timer);
-  run={chars:{},bi:{},conf:{},words:{},slow:{}};wT=0;
+  run={chars:{},bi:{},conf:{},words:{},slow:{},seen:[],iv:[]};wT=0;
   track.innerHTML=[...t].map(c=>c===' '?'<span class="s"> </span>':'<span>'+esc(c)+'</span>').join('');
   spans=[...track.children];
   $('result').classList.remove('on');stage.classList.remove('typing');
@@ -506,9 +633,9 @@ function bump(o,k){(o[k]=o[k]||{a:0,e:0,t:0,n:0});return o[k]}
 function rec(i,ok,got,dt){
   const exp=text[i],k=/[A-Z]/.test(exp)?exp.toLowerCase():exp;
   for(const o of [S,run]){
-    const c=bump(o.chars,k);c.a++;if(!ok)c.e++;
+    const c=bump(o.chars,k);c.a++;if(!ok)c.e++;if(o===S)c.r=c.r==null?c.e/c.a:c.r*.93+(ok?0:.07);
     if(ok&&i>0&&dt>0&&dt<2000&&k!==' '){c.t+=dt;c.n++}
-    if(i>0&&text[i-1]!==' '&&exp!==' '){const b=bump(o.bi,(text[i-1]+exp).toLowerCase());b.a++;if(!ok)b.e++}
+    if(i>0&&text[i-1]!==' '&&exp!==' '){const b=bump(o.bi,(text[i-1]+exp).toLowerCase());b.a++;if(!ok)b.e++;if(o===S)b.r=b.r==null?b.e/b.a:b.r*.9+(ok?0:.1)}
     if(!ok){const ck=k+'\u2192'+got;o.conf[ck]=(o.conf[ck]||0)+1}
   }
   if(!ok){let a=i,b=i;while(a>0&&text[a-1]!==' ')a--;while(b<text.length&&text[b]!==' ')b++;const w=text.slice(a,b).replace(/[^A-Za-z'-]/g,'').toLowerCase();if(w.length>1){run.words[w]=1;S.words[w]=(S.words[w]||0)+1}}
@@ -516,6 +643,7 @@ function rec(i,ok,got,dt){
 function wordDone(end,now){
   let a=end;while(a>0&&text[a-1]!==' ')a--;
   const raw=text.slice(a,end),w=raw.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'');
+  {const lw=w.toLowerCase();if(/^[a-z']+$/.test(lw)&&lw.length>1&&!run.seen.includes(lw))run.seen.push(lw)}
   if(w.length<3||!wT){wT=0;return}
   const per=(now-wT)/Math.max(1,raw.length-1);wT=0;if(per>3000)return;
   for(const o of [S,run]){const s=o.slow[w]=o.slow[w]||{t:0,n:0};s.t+=per;s.n++}
@@ -527,7 +655,7 @@ function type(ch){
   if(!t0){t0=now;last=now;timer=setInterval(live,250);stage.classList.add('typing')}
   if(first[pos]===null&&text[pos]!==' '&&(pos===0||text[pos-1]===' '))wT=now;
   const ok=ch===text[pos];keys++;if(ok)good++;
-  if(first[pos]===null){first[pos]=ok;rec(pos,ok,ch,now-last)}
+  if(first[pos]===null){first[pos]=ok;rec(pos,ok,ch,now-last);if(ok&&keys>1&&now-last<3000)run.iv.push([now-last,pos])}
   last=now;
   if(!ok&&cfg.strict){const s=spans[pos];s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake','x');live();return}
   typed[pos]=ch;pos++;if(text[pos-1]!==' '&&(pos>=text.length||text[pos]===' '))wordDone(pos,now);
@@ -554,11 +682,24 @@ function finish(){
   done=true;clearInterval(timer);live();
   const s=stats();
   S.hist.push({d:Date.now(),wpm:s.wpm,acc:s.acc,m:cfg.mode});if(S.hist.length>200)S.hist=S.hist.slice(-200);
-  save();
+  srUpdate();
+  const g0=(S.daily.days[today()]||0)>=S.daily.goal*60;S.daily.days[today()]=(S.daily.days[today()]||0)+s.sec;const gNow=(S.daily.days[today()]||0)>=S.daily.goal*60;
+  const rh=rhythm(run.iv);run.rh=rh;lastRh=rh;if(rh){S.rhythm.push({d:Date.now(),st:rh.steady,p:rh.pauses});if(S.rhythm.length>100)S.rhythm=S.rhythm.slice(-100)}
+  let lmsg='';
+  if(cfg.mode==='lesson'){const i=cfg.lesson||0,L=LESSONS[i],pass=s.acc>=95&&s.wpm>=L.wpm,b=S.lessons.best[i];
+    if(!b||s.wpm>b.wpm)S.lessons.best[i]={wpm:s.wpm,acc:s.acc,pass:pass||(b&&b.pass)};else if(pass)b.pass=true;
+    if(pass){S.lessons.unlocked=Math.max(S.lessons.unlocked,i+1);if(i+1<LESSONS.length){cfg.lesson=i+1;lmsg=`<b>Lesson ${i+1} passed!</b> Next up: lesson ${i+2}, ${LESSONS[i+1].n}.`}else lmsg='<b>You finished the whole lesson path!</b> Adaptive mode will keep you sharp.'}
+    else lmsg=`Lesson ${i+1} needs <b>95%</b> accuracy and <b>${L.wpm} wpm</b>. You got ${s.acc}% at ${s.wpm} wpm${s.acc<95?' — slow down a little and aim for clean keystrokes':' — accuracy is there, now a bit more pace'}.`}
+  save();renderGoal();syncPills();
   const prev=S.hist.slice(-6,-1),avg=prev.length?Math.round(prev.reduce((a,h)=>a+h.wpm,0)/prev.length):null;
   $('rWpm').innerHTML=s.wpm+'<small>wpm</small>';
   $('rMeta').innerHTML=`<b>${s.acc}%</b> accurate · <b>${s.errs}</b> slips · <b>${s.sec}s</b>${avg!==null?` · <b>${s.wpm>=avg?'+':''}${s.wpm-avg}</b> vs recent`:''}`;
-  const t=tips(run,s);$('rTip').innerHTML=t[1]||t[0]||'';
+  const t=tips(run,s);
+  let tip=lmsg||t[1]||t[0]||'';
+  if(gNow&&!g0)tip+=` <br><b>Daily goal done</b> — ${streak()}-day streak.`;
+  $('rTip').innerHTML=tip;
+  $('nextBtn').textContent=cfg.mode==='lesson'?(lmsg.startsWith('<b>Lesson')?'Next lesson ↵':lmsg.startsWith('<b>You')?'Practise again ↵':'Try again ↵'):'Next paragraph ↵';
+  $('rStrip').innerHTML=rh?stripSVG(rh,46)+`<p>rhythm <b>${rh.steady}%</b> steady · <b>${rh.pauses}</b> pause${rh.pauses===1?'':'s'}${rh.hes.length?' · hesitates before <b>'+rh.hes.slice(0,3).map(x=>esc(show(x[0]))).join(' ')+'</b>':''}</p>`:'';
   $('result').classList.add('on');$('insBtn').classList.add('new');
   scope='run';gSel='';
   $('nextBtn').focus({preventScroll:true});setTimeout(()=>ta.focus({preventScroll:true}),50);
@@ -589,28 +730,34 @@ $('whyBtn').onclick=()=>openDrawer(Object.keys(run.slow).length?'words':'keys');
 
 /* ---------- sentence controls ---------- */
 const OPTS={
-  mode:[['adaptive','adaptive','Leans on your weak keys and missed words'],['tough','tough','Long, oddly spelled words'],['drill','weak-key drill','Repeated patterns of your worst keys, then real words'],['numsym','numbers & symbols','Digits, shift characters, brackets']],
+  goal:[[5,'5 minutes a day','A light daily habit'],[10,'10 minutes a day','Steady progress'],[15,'15 minutes a day','Faster progress'],[20,'20 minutes a day','Serious practice'],[30,'30 minutes a day','Intensive']],
+  mode:[['adaptive','adaptive','Natural sentences tuned to your weak keys'],['lesson','the lesson path','Step by step: home row to symbols'],['tough','tough','Long, oddly spelled words'],['drill','weak-key drill','Repeated patterns of your worst keys, then real words'],['numsym','numbers & symbols','Digits, shift characters, brackets']],
   keys:[['lower','a–z only','Lowercase letters'],['letters','letters + capitals','Both cases, all 26 letters'],['alnum','letters + numbers','Adds every digit 0–9'],['all','every key','Letters, capitals, digits and all symbols']],
   len:[[3,'a short paragraph','About 3 sentences'],[5,'a medium paragraph','About 5 sentences'],[8,'a long paragraph','About 8 sentences']],
   strict:[[false,'keep going','Errors are marked, you move on'],[true,'stop','Must press the right key to continue']]
 };
 const menu=$('menu');let menuFor=null;
-function label(o){const v=o==='strict'?cfg.strict:cfg[o];const it=OPTS[o].find(x=>x[0]===v);return it?it[1]:''}
-function syncPills(){document.querySelectorAll('.pill').forEach(b=>b.textContent=label(b.dataset.o))}
+function label(o){if(o==='mode'&&cfg.mode==='lesson'){const i=cfg.lesson||0;return 'lesson '+(i+1)+' ('+LESSONS[i].n.toLowerCase()+')'}const v=o==='strict'?cfg.strict:cfg[o];const it=OPTS[o].find(x=>x[0]===v);return it?it[1]:''}
+function syncPills(){document.querySelectorAll('.pill').forEach(b=>b.textContent=label(b.dataset.o));$('keysPart').hidden=cfg.mode==='lesson'}
 document.querySelector('.sentence').addEventListener('click',e=>{
-  const b=e.target.closest('.pill');if(!b)return;e.stopPropagation();
-  if(menuFor===b.dataset.o&&!menu.hidden){closeMenu();return}
-  menuFor=b.dataset.o;const cur=cfg[menuFor];
+  const b=e.target.closest('.pill');if(!b)return;e.stopPropagation();openMenu(b.dataset.o,b);
+});
+function openMenu(o,b){
+  if(menuFor===o&&!menu.hidden){closeMenu();return}
+  menuFor=o;const cur=o==='goal'?S.daily.goal:cfg[o];
   menu.innerHTML=OPTS[menuFor].map(([v,l,d],i)=>`<button data-i="${i}" aria-current="${v===cur}">${l}<small>${d}</small></button>`).join('');
   menu.hidden=false;
   const r=b.getBoundingClientRect(),m=$('main').getBoundingClientRect();
   const w=menu.offsetWidth;let left=r.left-m.left+r.width/2-w/2;left=Math.max(8,Math.min(left,m.width-w-8));
   menu.style.left=left+'px';menu.style.top=(r.bottom-m.top+6)+'px';
   menu.querySelector('[aria-current=true]')?.focus();
-});
+}
 menu.addEventListener('click',e=>{
   const b=e.target.closest('[data-i]');if(!b)return;
-  const v=OPTS[menuFor][+b.dataset.i][0];cfg[menuFor]=v;
+  const v=OPTS[menuFor][+b.dataset.i][0];
+  if(menuFor==='goal'){S.daily.goal=v;save();renderGoal();closeMenu();return}
+  cfg[menuFor]=v;
+  if(menuFor==='mode'&&v==='lesson')cfg.lesson=Math.min(S.lessons.unlocked,LESSONS.length-1);
   if(menuFor==='keys'){Object.assign(cfg,KEYSETS[v]);if(cfg.mode==='numsym'&&v!=='all')cfg.mode='adaptive'}
   if(menuFor==='mode'&&v==='numsym'){cfg.keys='all';Object.assign(cfg,KEYSETS.all)}
   const o=menuFor;save();syncPills();closeMenu();
@@ -621,6 +768,62 @@ function closeMenu(){menu.hidden=true;menuFor=null}
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#menu'))closeMenu()});
 $('hintBtn').onclick=()=>{hints=!hints;S.hints=hints;save();syncHints()};
 function syncHints(){$('hintBtn').setAttribute('aria-pressed',hints);document.body.classList.toggle('nohint',!hints)}
+
+/* ---------- rhythm ---------- */
+function rhythm(iv){
+  if(!iv||iv.length<12)return null;
+  const d=iv.map(x=>x[0]),s=[...d].sort((a,b)=>a-b),med=s[s.length>>1];
+  const lim=Math.max(2.5*med,350),P=iv.filter(x=>x[0]>lim),hc={};
+  const q=d.filter(v=>v<=lim),mean=q.reduce((a,b)=>a+b,0)/q.length,sd=Math.sqrt(q.reduce((a,b)=>a+(b-mean)**2,0)/q.length);
+  for(const [,p] of P){const c=(text[p]||'').toLowerCase();if(c&&c!==' ')hc[c]=(hc[c]||0)+1}
+  return {steady:Math.round(Math.max(0,Math.min(100,100*(1-sd/mean*.8)-Math.min(30,P.length/d.length*300)))),med:Math.round(med),pauses:P.length,lim,d,hes:Object.entries(hc).sort((a,b)=>b[1]-a[1])};
+}
+function stripSVG(rh,H){
+  const n=rh.d.length,cap=Math.max(rh.lim*1.3,rh.med*3),w=100/n;
+  return `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${rh.d.map((v,i)=>{const hh=Math.max(1.5,Math.min(1,v/cap)*H);return `<rect x="${(i*w).toFixed(3)}" y="${(H-hh).toFixed(2)}" width="${Math.max(w*.7,.15).toFixed(3)}" height="${hh.toFixed(2)}" fill="${v>rh.lim?'var(--hot)':'var(--vio)'}" fill-opacity="${v>rh.lim?1:.55}"/>`}).join('')}</svg>`;
+}
+/* ---------- daily goal + streak ---------- */
+function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return dkey(new Date())}
+function streak(){const g=S.daily.goal*60,D=S.daily.days,d=new Date();let n=0;if((D[dkey(d)]||0)>=g)n=1;d.setDate(d.getDate()-1);while((D[dkey(d)]||0)>=g){n++;d.setDate(d.getDate()-1)}return n}
+function renderGoal(){
+  const sec=S.daily.days[today()]||0,g=S.daily.goal,frac=Math.min(1,sec/(g*60)),st=streak();
+  $('goalRing').setAttribute('stroke-dasharray',(frac*88).toFixed(1)+' 88');
+  $('goalTxt').textContent=Math.floor(sec/60)+'/'+g+' min';
+  $('streakTxt').textContent=st?st+'-day streak':'no streak yet';
+  $('goalBtn').classList.toggle('met',frac>=1);
+}
+/* ---------- fingers ---------- */
+function fingerStats(D){
+  const f=Array.from({length:9},()=>({a:0,e:0,t:0,n:0}));
+  for(const [c,s] of Object.entries(D.chars)){const i=c===' '?8:steps(c)[0].f;if(i<0)continue;const x=f[i];x.a+=s.a;x.e+=s.e;x.t+=s.t||0;x.n+=s.n||0}
+  return f;
+}
+const FADV=['Curl the left pinky and press with its tip; let the wrist pivot instead of stretching.','The left ring finger is naturally weak: slow it down and keep it on its own column (2 w s x).','The left middle finger owns 3 e d c — check it is not drifting onto the index keys.','The left index covers two columns (r t f g v b): return to f after every reach.','The right index covers y u h j n m: return to j (feel the bump) after every reach.','The right middle finger owns 8 i k , — keep it from covering for the ring finger.','The right ring finger (9 o l .) is often lazy: give it slow, deliberate practice.','The right pinky handles p, ; and many symbols plus Enter and Backspace: keep it curled and close to ;.'];
+function renderFingers(D){
+  const f=fingerStats(D),tot=f.slice(0,8).reduce((a,x)=>a+x.a,0);
+  if(!tot){$('fingers').innerHTML='<p class="empty">Type a paragraph to see each finger.</p>';$('fTips').innerHTML='';return}
+  const er=f.map(x=>x.a?x.e/x.a:0),ms=f.map(x=>x.n?x.t/x.n:0),mxE=Math.max(.0001,...er.slice(0,8));
+  const cand=[0,1,2,3,4,5,6,7].filter(i=>f[i].a>=8);
+  const worst=cand.length?cand.reduce((a,b)=>er[b]>er[a]?b:a):-1,slow=cand.filter(i=>f[i].n>=5).reduce((a,b)=>a<0||ms[b]>ms[a]?b:a,-1);
+  $('fingers').innerHTML='<div class="frow hd"><span class="nm">Finger</span><span style="text-align:left">Error rate</span><span>Errors</span><span>Speed</span><span>Share</span></div>'+
+    [0,1,2,3,4,5,6,7].map(i=>`<div class="frow${i===worst?' worst':''}" style="--f:${FC[i]}"><span class="nm">${FN[i]}</span><div class="tr"><i style="width:${f[i].a?Math.max(3,er[i]/mxE*100):0}%"></i></div><span>${f[i].a?Math.round(er[i]*100)+'%':'–'}</span><span>${f[i].n?Math.round(ms[i])+' ms':'–'}</span><span>${Math.round(f[i].a/tot*100)}%</span></div>`).join('');
+  const T=[];
+  if(worst>=0&&er[worst]>0)T.push(`<b>${FN[worst]}</b> makes the most mistakes (${Math.round(er[worst]*100)}%). ${FADV[worst]}`);
+  if(slow>=0&&slow!==worst)T.push(`<b>${FN[slow]}</b> is your slowest finger (${Math.round(ms[slow])} ms per key). ${FADV[slow]}`);
+  const lp=f[0].a/tot,rp=f[7].a/tot;if(tot>200&&rp<.02)T.push('Your right pinky barely types. Make sure p, ;, \' and / are pressed with it, not the ring finger.');
+  $('fTips').innerHTML=T.map(x=>'<li>'+x+'</li>').join('');
+}
+/* ---------- lessons ---------- */
+function renderLessons(){
+  const u=S.lessons.unlocked,cur=cfg.mode==='lesson'?cfg.lesson||0:-1;
+  $('lessonList').innerHTML=LESSONS.map((L,i)=>{const b=S.lessons.best[i],lock=i>u,pass=b&&b.pass;
+    const keys=L.caps?'<kbd>Shift</kbd> + letters':L.nums?[...L.nw].map(c=>'<kbd>'+c+'</kbd>').join(''):L.sym?'<kbd>! @ # $ % ^ & * ( )</kbd> and more':[...L.nw].map(c=>'<kbd>'+esc(c)+'</kbd>').join('');
+    return `<li class="${lock?'lock':''}${pass?' pass':''}${i===cur?' cur':''}"><span class="no">${pass?'✓':i+1}</span><span><b>${L.n}</b><small>${keys} · target 95% at ${L.wpm} wpm${b?` · best ${b.wpm} wpm, ${b.acc}%`:''}</small></span><button data-l="${i}" ${lock?'disabled':''}>${lock?'Locked':i===cur?'Continue':pass?'Practise':'Start'}</button></li>`}).join('');
+}
+$('lessonList').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;cfg.mode='lesson';cfg.lesson=+b.dataset.l;save();syncPills();closeDrawer();newText()};
+$('lessonBtn').onclick=()=>openDrawer('lessons');
+$('goalBtn').onclick=e=>{e.stopPropagation();openMenu('goal',$('goalBtn'))};
 
 /* ---------- drawer ---------- */
 let drawerOpen=false,tab='keys';
@@ -636,10 +839,35 @@ $('gw').addEventListener('input',e=>{const v=e.target.value.trim();if(v){documen
 
 function renderIns(){
   document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  ['keys','words','prog'].forEach(t=>$('t-'+t).hidden=t!==tab);
+  ['lessons','keys','words','rhythm','prog'].forEach(t=>$('t-'+t).hidden=t!==tab);
+  document.querySelector('.seg').style.visibility=tab==='lessons'?'hidden':'visible';
+  renderLessons();
   const hasRun=run&&Object.keys(run.chars).length>0;if(!hasRun)scope='all';
   document.querySelectorAll('#scope button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===scope);if(b.dataset.s==='run')b.disabled=!hasRun});
   const D=scope==='run'?run:S,runMode=scope==='run';
+  renderFingers(D);
+  // rhythm
+  const rh=lastRh;
+  $('rBig').innerHTML=rh?stripSVG(rh,120)+`<p>last run: <b>${rh.steady}%</b> steady · typical gap <b>${rh.med} ms</b> · <b>${rh.pauses}</b> pauses over ${Math.round(rh.lim)} ms</p>`:'<p class="empty">Finish a paragraph to see your rhythm.</p>';
+  bars($('rHes'),rh?rh.hes.slice(0,8).map(([c,n])=>[c,n,n]):[],v=>v+'×');
+  const rH=S.rhythm.slice(-20);
+  $('rHist').innerHTML=rH.length?rH.map(x=>`<div title="${x.st}% steady, ${x.p} pauses"><b>${x.st}</b><i class="${x.st<60?'lo':''}" style="height:${x.st*.78}%"></i></div>`).join(''):'<p class="empty">No rounds yet.</p>';
+  const RT=[];
+  if(rh){if(rh.steady<60)RT.push('Your rhythm is jumpy: bursts of speed followed by stops. Type at a pace you can hold for every key, even if it feels slower — the average goes up.');
+    else if(rh.steady<80)RT.push('Decent rhythm. Try to make the hard keys take the same time as the easy ones.');
+    else RT.push('Very even rhythm — this is what lets speed grow without losing accuracy.');
+    if(rh.hes.length)RT.push(`You pause most before <code>${rh.hes.slice(0,3).map(x=>esc(show(x[0]))).join('</code> <code>')}</code>. Read one word ahead while typing, so the next key is ready before you need it.`);
+    if(rh.pauses>rh.d.length*.08)RT.push('Many pauses: keep your eyes on the text, not the keyboard.')}
+  $('rTips').innerHTML=RT.map(x=>'<li>'+x+'</li>').join('');
+  // daily + review queue
+  const dd=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);dd.push([d,Math.round((S.daily.days[dkey(d)]||0)/60)])}
+  const dmx=Math.max(S.daily.goal,...dd.map(x=>x[1]));
+  $('dSub').textContent=`Goal: ${S.daily.goal} minutes a day · ${streak()}-day streak · last 14 days in minutes (red = goal met). Tap the ring at the top to change the goal.`;
+  $('dHist').innerHTML=dd.map(([d,m])=>`<div title="${d.toDateString()}: ${m} min"><b>${m||''}</b><i class="${m>=S.daily.goal?'met':''}" style="height:${m/dmx*78}%"></i>${'SMTWTFS'[d.getDay()]}</div>`).join('');
+  const now=Date.now(),sr=Object.entries(S.sr),due=sr.filter(([k,x])=>x.due<=now),learn=sr.filter(([k,x])=>x.due>now&&x.b<3),mast=sr.filter(([k,x])=>x.b>=3);
+  const lab=k=>{const t=k.slice(2);return '<code>'+esc(show(t))+'</code>'};
+  $('srq').innerHTML=`<div><b>${due.length}</b><small>due now</small></div><div><b>${learn.length}</b><small>learning</small></div><div><b>${mast.length}</b><small>mastered, resting</small></div>`+
+    (due.length?`<div class="items">Due: ${due.slice(0,30).map(([k])=>lab(k)).join('')}</div>`:'')+(mast.length?`<div class="items">Mastered: ${mast.slice(0,30).map(([k])=>lab(k)).join('')}</div>`:'');
   $('kb').innerHTML=ROWS.map(r=>'<div class="kr">'+[...r].map(c=>{const x=D.chars[c];const rr=x&&x.a?x.e/x.a:0;const p=Math.min(100,rr*400);return `<div class="k${p>35?' hot':''}" style="background:color-mix(in srgb,var(--hot) ${p}%,var(--key))" title="${esc(c)}: ${x?x.e+' errors / '+x.a:'no data'}">${esc(c)}${x&&x.a?`<small>${Math.round(rr*100)}%</small>`:''}</div>`}).join('')+'</div>').join('');
   bars($('wChars'),Object.entries(D.chars).filter(([c,x])=>x.a>=(runMode?1:4)&&x.e>0).map(([c,x])=>[c,x.e/x.a,x]).sort((a,b)=>b[1]-a[1]).slice(0,8),(v,x)=>Math.round(v*100)+'%',1);
   bars($('wBi'),Object.entries(D.bi).filter(([b,x])=>x.a>=(runMode?1:3)&&x.e>0).map(([b,x])=>[b,x.e/x.a,x]).sort((a,b)=>b[1]-a[1]||b[2].e-a[2].e).slice(0,8),(v,x)=>Math.round(v*100)+'%',1);
@@ -663,7 +891,7 @@ function renderIns(){
 let armed=false;
 $('resetBtn').onclick=function(){
   if(!armed){armed=true;this.textContent='Tap again to erase everything';setTimeout(()=>{armed=false;this.textContent='Reset all stats'},3000);return}
-  for(const k of ['chars','bi','conf','words','slow'])S[k]={};S.hist=[];save();armed=false;this.textContent='Reset all stats';gSel='';renderIns();
+  for(const k of ['chars','bi','conf','words','slow','sr'])S[k]={};S.hist=[];S.rhythm=[];S.recent=[];S.daily.days={};S.lessons={unlocked:0,best:{}};renderGoal();save();armed=false;this.textContent='Reset all stats';gSel='';renderIns();
 };
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('resize',()=>follow());
@@ -671,7 +899,7 @@ document.fonts&&document.fonts.ready.then(()=>follow());
 
 /* ---------- boot ---------- */
 function start(d){
-  syncPills();syncHints();
+  syncPills();syncHints();renderGoal();
   if(d&&d.text)load(d.text,d.note);else{const g=generate();load(g.text,g.note)}
 }
 window.claude?.hot?.snapshot?.(()=>({text,note}));

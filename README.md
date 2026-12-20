@@ -12,6 +12,17 @@ paragraph toward those weak spots.
 
 ## Features
 
+- Natural paragraphs: adaptive mode picks real, original sentences (`js/bank.js`) that
+  contain your weak keys and pairs, then adds a short line for any missing character
+- Spaced repetition: weak keys, pairs and words sit in Leitner boxes; due items come back
+  more often, mastered ones rest. Weakness uses your recent error rate, so improvement counts
+- Rhythm: a bar for every keystroke gap, a steadiness score, pauses and the keys you
+  hesitate before
+- Daily goal and streak: pick 5–30 minutes a day; the ring at the top fills as you practise
+- Lesson path: 10 lessons from the home row to symbols; pass with 95% accuracy and the
+  lesson's speed target to unlock the next
+- Finger report: error rate, speed and share of keystrokes for each finger, with advice
+
 - Modes: adaptive, tough words, weak-key drill, numbers & symbols
 - Key sets: a–z only, letters + capitals, letters + numbers, every key. Every paragraph
   uses every character of the chosen set, so rare keys like q, x, z get practice.
